@@ -1,0 +1,40 @@
+/* Without scroll-driven animation support the bar does not exist: no fake or frozen bar. */
+.bar {
+    display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+    .bar {
+        display: block;
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 100;
+        height: var(--scroll-progress-height, 3px);
+        background: var(--scroll-progress-color, currentColor);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+        pointer-events: none;
+        /* Declare the timeline AFTER the shorthand, or the shorthand resets it. */
+        animation: grow linear both;
+        animation-timeline: scroll(root block);
+    }
+
+    .bar:dir(rtl) {
+        transform-origin: 100% 50%;
+    }
+}
+
+/* Only a `to` keyframe: the `from` value is the element's own scaleX(0). */
+@keyframes grow {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* Kept under reduced motion on purpose: it maps scroll 1:1, nothing travels or eases.
+   Hide it here only if the design calls the bar decorative. */
+@media print {
+    .bar {
+        display: none;
+    }
+}

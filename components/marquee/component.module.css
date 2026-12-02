@@ -1,0 +1,70 @@
+/* Base state = reduced motion state: a static, wrapping list. Motion is opt-in. */
+.root {
+    --marquee-gap: 2.5rem;
+    container-type: inline-size;
+    overflow: clip;
+}
+
+.track {
+    display: block;
+}
+
+.group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--marquee-gap);
+}
+
+.clone {
+    display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .root {
+        /* Soft edges so items do not get cut by a hard line. */
+        mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    }
+
+    .track {
+        display: flex;
+        width: max-content;
+        animation: marquee var(--marquee-duration, 40s) linear infinite;
+    }
+
+    .root[data-reverse] .track {
+        animation-direction: reverse;
+    }
+
+    .group,
+    .clone {
+        display: flex;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+        min-width: 100cqw; /* short content still fills the lane */
+        justify-content: space-around;
+        padding-inline-end: var(--marquee-gap);
+    }
+
+    /* Keyboard and pointer can stop it. WCAG 2.2.2 still wants a visible pause control
+       if the content is essential and runs longer than 5s. */
+    .root:hover .track,
+    .root:focus-within .track {
+        animation-play-state: paused;
+    }
+}
+
+@keyframes marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* RTL: the lane moves the other way. */
+.root:dir(rtl) .track {
+    animation-direction: reverse;
+}
+
+.root:dir(rtl)[data-reverse] .track {
+    animation-direction: normal;
+}

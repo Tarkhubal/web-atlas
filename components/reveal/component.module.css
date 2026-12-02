@@ -1,0 +1,25 @@
+/* The hidden start state exists ONLY inside the support + motion gate.
+   No support, no JS, reduced motion: the element is plain and visible. */
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    @media (prefers-reduced-motion: no-preference) {
+        .reveal {
+            --reveal-shift: 1.25rem;
+            --reveal-step: 6%;
+            animation: reveal linear both;
+            animation-timeline: view();
+            /* Plays while the element crosses the bottom 0-55% of the viewport.
+               An element already on screen at load is past its range: it shows at once. */
+            animation-range:
+                entry calc(var(--reveal-index, 0) * var(--reveal-step))
+                entry calc(55% + var(--reveal-index, 0) * var(--reveal-step));
+        }
+    }
+}
+
+/* `translate` (not `transform`) so it never fights a transform set by the content. */
+@keyframes reveal {
+    from {
+        opacity: 0;
+        translate: 0 var(--reveal-shift, 1.25rem);
+    }
+}

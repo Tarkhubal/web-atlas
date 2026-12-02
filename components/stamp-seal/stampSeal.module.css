@@ -1,0 +1,150 @@
+/* Theme hooks (set on any ancestor, all optional):
+   --stamp-ink       text and reached-stamp color     default #3d2516
+   --stamp-accent    reached stamp ring, seal color   default #8a6420 (4.9:1 on #f8f1e4)
+   --stamp-muted     unreached stamp, term column     default #74604f (4.6:1 on #f8f1e4)
+   --stamp-paper     label sheet background           default #fffdf8
+   --stamp-line      hairlines                        default rgb(43 26 16 / 0.28)
+   --stamp-mono      label sheet font                 default ui-monospace, monospace
+   --stamp-size      stamp diameter cap               default 8.5rem
+   --stamp-ease      stamp-down easing                default cubic-bezier(0.32, 0.72, 0, 1) */
+
+.seal {
+    flex: none;
+    color: var(--stamp-accent, #8a6420);
+}
+
+/* Stamp trail */
+
+.trail {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, var(--stamp-size, 8.5rem)));
+    gap: 1.5rem;
+}
+
+@media (min-width: 40rem) {
+    .trail {
+        grid-template-columns: repeat(4, minmax(0, var(--stamp-size, 8.5rem)));
+    }
+}
+
+.stamp {
+    position: relative;
+}
+
+.face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* Dotted on purpose: the step is only pricked out until the parcel reaches it. */
+    border: 2px dotted var(--stamp-line, rgb(43 26 16 / 0.28));
+    color: var(--stamp-muted, #74604f);
+    text-align: center;
+    padding: 0.75rem;
+    line-height: 1.2;
+}
+
+.stampLabel {
+    font-weight: 700;
+}
+
+.stampDate {
+    font-size: 0.875rem;
+}
+
+.done .face {
+    border: 3px double var(--stamp-accent, #8a6420);
+    color: var(--stamp-ink, #3d2516);
+    background: color-mix(in oklab, var(--stamp-accent, #8a6420) 22%, transparent);
+    transform: rotate(var(--stamp-tilt, 0deg));
+}
+
+/* Motion only where the user allows it; without it the stamps simply appear in place. */
+@media (prefers-reduced-motion: no-preference) {
+    .done .face {
+        animation: stamp-down 420ms var(--stamp-ease, cubic-bezier(0.32, 0.72, 0, 1)) both;
+        animation-delay: calc(var(--stamp-index, 0) * 120ms + 200ms);
+    }
+}
+
+@keyframes stamp-down {
+    from {
+        opacity: 0;
+        transform: rotate(var(--stamp-tilt, 0deg)) scale(1.25);
+    }
+    60% {
+        opacity: 1;
+        transform: rotate(var(--stamp-tilt, 0deg)) scale(0.96);
+    }
+}
+
+/* Browsers without color-mix keep a solid pale fill instead of no fill. */
+@supports not (background: color-mix(in oklab, red 22%, transparent)) {
+    .done .face {
+        background: rgb(217 178 111 / 0.22);
+    }
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Label sheet */
+
+.sheet {
+    background: var(--stamp-paper, #fffdf8);
+    border: 1px solid var(--stamp-line, rgb(43 26 16 / 0.28));
+    border-radius: 2px;
+    padding: 1.5rem;
+    font-family: var(--stamp-mono, ui-monospace, monospace);
+    font-size: 0.875rem;
+    color: var(--stamp-ink, #3d2516);
+}
+
+.sheetHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid currentColor;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.rows {
+    margin: 0;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 1rem;
+}
+
+/* Rows stay one grid: each wrapper div dissolves so terms align in one column. */
+.rows > div {
+    display: contents;
+}
+
+.rows dt {
+    color: var(--stamp-muted, #74604f);
+}
+
+.rows dd {
+    margin: 0;
+}
+
+.note {
+    margin: 0.75rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--stamp-line, rgb(43 26 16 / 0.28));
+}

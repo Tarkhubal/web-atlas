@@ -1,0 +1,151 @@
+/* Closed, the native fallback and the custom button look the same: text, then a chevron. */
+.native {
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23262b3a' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+}
+
+.root {
+    position: relative;
+    min-width: 0;
+}
+
+.trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-right: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.trigger[aria-expanded="true"] {
+    border-color: var(--ink);
+}
+
+.label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.trigger[data-placeholder] .label {
+    color: var(--ink-muted);
+}
+
+.chevron {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -2px;
+    transition:
+        rotate var(--dur-pop) var(--ease-out),
+        translate var(--dur-pop) var(--ease-out);
+}
+
+.trigger[aria-expanded="true"] .chevron {
+    rotate: 225deg;
+    translate: 0 2px;
+}
+
+/* Under the button, so the browser's "please choose" bubble points at it. */
+.proxy {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.list {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    max-height: 288px;
+    overflow-y: auto;
+    margin: 0;
+    padding: var(--space-1);
+    list-style: none;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+    box-shadow: 0 10px 28px oklch(0.24 0.03 262 / 0.14);
+    transform-origin: top left;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -4px;
+    scale: 0.98;
+    /* Leaving: quicker, and visibility flips only once the fade is done. */
+    transition:
+        opacity 140ms var(--ease-in),
+        translate 140ms var(--ease-in),
+        scale 140ms var(--ease-in),
+        visibility 0s linear 140ms;
+}
+
+.list[data-open] {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+        opacity var(--dur-pop) var(--ease-out),
+        translate var(--dur-pop) var(--ease-out),
+        scale var(--dur-pop) var(--ease-out),
+        visibility 0s;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: 3px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* Room for the check mark, so labels stay aligned whichever option is chosen. */
+.option::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 6px;
+    translate: 0 -2px;
+    rotate: -45deg;
+}
+
+.option[aria-selected="true"] {
+    font-weight: 650;
+}
+
+.option[aria-selected="true"]::before {
+    border-left: 2px solid var(--orange-ink);
+    border-bottom: 2px solid var(--orange-ink);
+}
+
+.option[data-active] {
+    background: var(--sunk);
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .option:hover {
+        background: var(--sunk);
+    }
+}

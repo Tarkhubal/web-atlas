@@ -1,0 +1,92 @@
+/* The class names handed to <ViewTransition> (styles.morph, styles.navForward ...) are the hashed
+   names of the classes below, so they match the pseudo-element selectors. If your toolchain does
+   not hash class names inside ::view-transition-*() arguments, move this file to globals.css
+   and pass plain strings ("morph", "nav-forward") instead. */
+
+:root {
+    --vt-exit: 150ms;
+    --vt-enter: 210ms;
+    --vt-move: 400ms;
+}
+
+/* Shared element morph */
+::view-transition-group(.morph) {
+    animation-duration: var(--vt-move);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0, 1);
+}
+
+/* Directional page slide: forward moves content left, back moves it right. */
+::view-transition-old(.navForward),
+::view-transition-old(.navBack) {
+    animation:
+        var(--vt-exit) ease-in both fade reverse,
+        var(--vt-move) ease-in-out both slide reverse;
+}
+
+::view-transition-new(.navForward),
+::view-transition-new(.navBack) {
+    animation:
+        var(--vt-enter) ease-out var(--vt-exit) both fade,
+        var(--vt-move) ease-in-out both slide;
+}
+
+::view-transition-old(.navForward) {
+    --slide-offset: -60px;
+}
+
+::view-transition-new(.navForward) {
+    --slide-offset: 60px;
+}
+
+::view-transition-old(.navBack) {
+    --slide-offset: 60px;
+}
+
+::view-transition-new(.navBack) {
+    --slide-offset: -60px;
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes slide {
+    from {
+        translate: var(--slide-offset);
+    }
+}
+
+/* Header stays fixed during slides. The old snapshot is hidden to avoid a double header. */
+.anchor {
+    view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+    animation: none;
+    z-index: 100;
+}
+
+::view-transition-old(site-header) {
+    display: none;
+}
+
+::view-transition-new(site-header) {
+    animation: none;
+}
+
+/* Clicks during a transition reach the live page instead of the overlay. */
+::view-transition {
+    pointer-events: none;
+}
+
+/* Reduced motion: drop travel and morphs, keep the instant swap. */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(*),
+    ::view-transition-new(*),
+    ::view-transition-group(*) {
+        animation-duration: 0s !important;
+        animation-delay: 0s !important;
+    }
+}
