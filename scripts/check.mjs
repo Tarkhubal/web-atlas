@@ -86,6 +86,9 @@ for (const file of files) {
         for (const [re, level, msg] of a11y) {
             for (let m = re.exec(text); m; m = re.exec(text)) report(level, file, lineOf(text, m.index), msg);
         }
+        // Seen on a built site: "commune : une coque" wrapped before the colon, so a line started with ": une".
+        const frenchColon = /["`>][^"`<>\n]*\p{L} [:;] [^"`<>\n]*\p{L}[^"`<>\n]*["`<]/gu;
+        for (let m = frenchColon.exec(text); m; m = frenchColon.exec(text)) report("CHECK", file, lineOf(text, m.index), "plain space before : or ; in French copy, use U+00A0 so the line never starts with the sign");
         const re = /(:\s*any\b|\bas\s+any\b|<any>)/g;
         for (let m = re.exec(text); m; m = re.exec(text)) {
             // prose in a comment ("the shared root: any folder") is not a type
@@ -95,6 +98,21 @@ for (const file of files) {
             report("ERROR", file, lineOf(text, m.index), "any type");
         }
     }
+}
+
+// 16:9 rule (user, 2026-12-03: "force ... à utiliser le 16:9"): the page frame fills a wide screen and scales past 1920.
+for (const file of files.filter((f) => extname(f) === ".css")) {
+    const text = readFileSync(file, "utf8");
+    const re = /--(page-max|max|container|frame)[\w-]*:\s*(\d+(?:\.\d+)?)(px|rem)/g;
+    for (let m = re.exec(text); m; m = re.exec(text)) {
+        const px = Number(m[2]) * (m[3] === "rem" ? 16 : 1);
+        if (px >= 900 && px < 1600) report("ERROR", file, lineOf(text, m.index), `--${m[1]} ${m[2]}${m[3]}: page frame under 1600 px leaves empty bands on a 16:9 screen`);
+        else if (px >= 1600 && m[3] === "px") report("ERROR", file, lineOf(text, m.index), `--${m[1]} in px: set it in rem so it grows with the root past 1920`);
+    }
+}
+const rootCss = files.filter((f) => /globals?\.css$/.test(f)).map((f) => readFileSync(f, "utf8")).join("\n");
+if (rootCss && !/(html|:root)\s*\{[^}]*font-size:\s*(max|clamp)\([^;]*vw/.test(rootCss)) {
+    report("ERROR", files.find((f) => /globals?\.css$/.test(f)), 1, "no fluid root size: add `html { font-size: max(100%, 100vw / 120) }` so a 2560x1440 screen shows the 1920 layout scaled, not empty bands");
 }
 
 // Whole-project check: without reserved scrollbar room, centred pages jump sideways between short and long pages.

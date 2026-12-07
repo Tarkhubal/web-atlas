@@ -108,6 +108,43 @@ CSS-only, integer counter with a registered property:
 
 Caveats: CSS counters have no thousands separator or decimals; for `1,240` or `3.7` use JS (`Intl.NumberFormat` and `requestAnimationFrame` writing `textContent`, in a small client component). Scroll-linked means it scrubs back when scrolling up, which is odd for numbers: prefer on-first-view JS with `IntersectionObserver` and `once`. Motion's `animate(0, n, { onUpdate })` or GSAP do it in a few lines; do not add a library for this alone.
 
+Digit-strip odometer (server component, keeps separators and decimals): each digit is a 0-9 strip already resting on its value, a hidden copy of the glyph holds width and baseline, and a scroll-driven roll brings the strips up from 0, the last digit last. Built on a portfolio (2026-12-03, fixed 2026-12-06).
+
+```tsx
+<span className={`${styles.odometer} num`}>
+    <span className="sr-only">{value}</span>
+    <span className={styles.visual} aria-hidden="true">
+        {[...value].map((char, k) => DIGITS.includes(char) ? (
+            <span key={k} className={styles.digit} style={{ "--d": Number(char), "--k": k } as CSSProperties}>
+                <span className={styles.strip}>{DIGITS.map((d) => <span key={d}>{d}</span>)}</span>
+                <span className={styles.ghost}>{char}</span>
+            </span>
+        ) : <span key={k} className={styles.plain}>{char}</span>)}
+    </span>
+</span>
+```
+
+```css
+.digit { position: relative; display: inline-block; clip-path: inset(0 -0.05em); }
+.ghost { visibility: hidden; }
+.strip { position: absolute; inset: 0 0 auto; display: flex; flex-direction: column; translate: 0 calc(var(--d) * -10%); }
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        /* The timeline follows the number's own box, never the strip. */
+        .visual { view-timeline: --odometer; }
+        .strip {
+            animation: roll linear both;
+            animation-timeline: --odometer;
+            animation-range: entry calc(20% + var(--k) * 10%) cover calc(14% + var(--k) * 3%);
+            animation-timing-function: var(--ease-out-expo);
+        }
+    }
+}
+@keyframes roll { from { translate: 0 0; } }
+```
+
+Failed first: `animation-timeline: view()` on the strip itself. The strip is ten digits tall, so its view range runs ten times longer than the number's, and figures docked in the lower half of the screen sat mid-roll. Negative clip insets on the vertical axis show the neighbour digits: clip only sideways.
+
 ## 4. Scramble / decode text
 
 Use only for short labels (under about 12 characters), once, 500 to 700 ms, left to right lock-in, final text in the DOM from the start (the scramble writes to an `aria-hidden` overlay or runs on a non-semantic element), skipped under reduced motion. Right for a terminal, hacker, or crypto product where it is the metaphor; slop everywhere else (the "hacker headline" on a bakery).

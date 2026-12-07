@@ -125,6 +125,32 @@ Notes:
 - Horizontal scroll section: same pattern, animate the track with `translate: 0 -> calc(-100% + 100vw)` on `--story` range `contain`. Height of `.story` = track width in `svh`-ish units, so the vertical distance matches. Bramus has a "Horizontal Scroll Section" demo.
 - Pins longer than 300 to 400 svh feel like scroll-jacking. Always give a way past: do not trap wheel events, do not combine with snap.
 
+### 4a. Push through a window (pinned zoom into the next section)
+
+What: a full-bleed photo with an opening in it (a skylight, a door, a porthole) pins, scales up around the opening until the sky fills the screen, then dissolves into the next section's background, which matches the sky. Built on a portfolio (2026-12-06) as the night-to-day hand-off.
+
+```css
+.stage { position: relative; block-size: 100svh; overflow: clip; }
+.photo { object-fit: cover; transform-origin: 49% 50%; } /* measured centre of the opening */
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    @media (prefers-reduced-motion: no-preference) {
+        .opening { block-size: 200svh; view-timeline: --opening block; }
+        .stage { position: sticky; inset-block-start: 0; }
+        .photo { animation: push linear both; animation-timeline: --opening; animation-range: contain 0% contain 100%; }
+    }
+}
+@keyframes push {
+    0% { scale: 1; animation-timing-function: cubic-bezier(0.11, 0, 0.5, 0); } /* accelerates like a dolly push */
+    85% { scale: 3.6; opacity: 1; }
+    100% { scale: 3.6; opacity: 0; }
+}
+```
+
+- Compute the end scale, never guess it: viewport width over the opening's width on screen at 1920x1080, plus about 15% margin (610 px opening: 1920 / 610 = 3.15, so 3.6). Failed first: `scale: 6` blew the JPEG up past its blocks, and a whole screen of pale sky showed macroblocks at 1920 and 2560.
+- Static by default: without support the photo is one plain screen, no pin.
+- Failed on phones: a 150svh track pins a 100svh stage for only 50svh; the zoom ended, the stage went transparent and scrolled away blank for about one screen before the next heading. Measure on 390x844 that no screen between the end of the dissolve and the next content is empty.
+- Slop trap: a zoom into a photo with no opening (it only enlarges noise), or a sky colour that does not match the next section, so the dissolve shows a seam.
+
 ## 4b. Cells that fill in order (a year strip, a calendar, a seat map)
 
 What: many small cells appear one after another while their container crosses the screen. Built on an internship site (2026-11-29, students page: 52 week cells of an apprenticeship year, company weeks in the accent).
@@ -158,6 +184,7 @@ Each cell gets `style={{ "--i": index }}`. Failed first: `animation-timeline: vi
 - A scroll-driven animation on an element that cannot scroll is inactive: you can read this to detect overflow (Bramus "detect if an element can scroll", https://www.bram.us/2023/09/16/solved-by-css-scroll-driven-animations-detect-if-an-element-can-scroll-or-not/).
 - Smooth-scroll libraries that wrap native scroll (Lenis) keep native scroll position, so timelines still work, but test it: Lenis docs do not mention CSS scroll timelines.
 - Scroll snap plus scrubbed pins fight each other. Pick one.
+- A scroll-driven `transform` with `fill: both` wins over any hover transition on `transform` of the same element, silently (portfolio, 2026-12-03: every image zoom on hover was dead). Put the hover on the individual `scale` or `translate` property: they compose with the animated `transform`.
 
 ## Sources
 

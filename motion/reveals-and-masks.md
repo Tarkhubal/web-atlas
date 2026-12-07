@@ -168,6 +168,27 @@ Mechanism: the picture is not in the DOM while hidden (nothing to inspect, nothi
 
 When: a reveal that is the reward of an action the visitor took. When not: content people came to read (they should never wait for it), or any reveal replayed on each visit: store the outcome and render open next time without motion. Slop trap: a shutter over something already visible elsewhere on the page (the answer sat in the grid below on the first build: draw it from items the page does not show). A wrong-answer shake that retriggers needs two identical keyframes swapped by an attribute (`data-miss="odd|even"`), since re-setting the same animation name does nothing.
 
+## 5e. Developing bath and darkroom door (scroll-driven, no JS)
+
+What: prints come up from the page colour as they enter the screen (a veil over the image fades, the image settles from `scale(1.08)`), and a dark section opens from an inset rounded sheet to full width while it scrolls in. Built for a photographer-developer portfolio (2026-12-03), checked frame by frame on a production build. Composite only: `opacity`, `transform`, `clip-path`.
+
+```css
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .develop { position: relative; overflow: clip; }
+        .develop > img { animation: develop-scale linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+        .develop::after { content: ""; position: absolute; inset: 0; background: var(--develop-from, var(--paper)); pointer-events: none;
+            animation: develop-veil linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+        .band { animation: band-open linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    }
+}
+@keyframes develop-scale { from { transform: scale(1.08); } }
+@keyframes develop-veil { from { opacity: 0.88; } to { opacity: 0; } }
+@keyframes band-open { from { clip-path: inset(0 var(--gutter) 0 var(--gutter) round 24px 24px 0 0); } to { clip-path: inset(0 round 0); } }
+```
+
+When: photographs and screenshots shown as prints. When not: text, icons, UI people must read at once. Failed first: a veil range ending at `cover 40%` left images half washed out while fully on screen; end it inside `entry`. Inside a dark band set `--develop-from` to the band colour, else the prints come up from a light veil.
+
 ## 5d. Clip-path as an interaction tool
 
 `inset()` is also how small interfaces get exact, synchronized states without animating layout.

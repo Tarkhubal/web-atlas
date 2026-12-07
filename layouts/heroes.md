@@ -53,6 +53,7 @@ Slop trap: three stat tiles with icons, "10k+ users". Use one figure, a unit, a 
 .figure { font: 400 clamp(5rem, 22cqi, 18rem)/.85 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
 ```
 Ref: Are.na prints its age as "15 years and 111 days" in the hero; Artemii Lebedev shows "6 Ongoing Projects" (links above).
+Variant, the live number inside the statement: a sentence at display size whose one slot is a real number fetched per request ("Mon code tourne sur 2 478 serveurs Discord.", a developer portfolio, 2026-12-03). Server renders it with `revalidate: 60`, a client island polls a same-origin route each minute and rolls only the digits that change; when the API fails the line says "plus de 2 400" from a hand-checked floor, with a note saying so. Digit strip without baseline trouble: each digit is an inline-block holding a `visibility: hidden` copy of the glyph (width and baseline) and an absolute 0-9 column translated by `digit * -10%`, clipped with `clip-path: inset(0 -0.05em)`, never `overflow` (an inline-block with overflow other than visible takes its bottom edge as baseline). Negative vertical insets let the neighbour digits peek.
 
 ## 6. Form-in-the-material
 The form (search, quote, address, calculator) sits inside the image or field it concerns, not beside it. Why: removes the picture-panel-plus-form-column default. Use for a single task: check a domain, book a table, price a parcel. Avoid with 6+ fields.
@@ -152,7 +153,7 @@ One striking subject, big enough that the frame crops it or one long part of it 
 Slop trap: a whole product floating mid-frame with a margin all round in even light (a catalogue shot); a product glowing in an empty dark field; a small figure in a wide scene; a flat digital field; fire or lava as decoration.
 
 Composition rules, each from a failure:
-- **One subject, cut or sweeping.** Either the frame crops it, or one long part crosses the frame and leaves. Motion works when shot as a poster: one dancer mid-leap filling the frame on a plain field or stage. Never a small figure in a wide scene.
+- **One subject, cut or sweeping.** Either the frame crops it, or one long part crosses the frame and leaves. Motion works when shot as a poster: one dancer mid-leap filling the frame on a plain field or stage. Never a small figure in a wide scene. A live 3D subject (a planet, a product model) counts when the poster is rendered from that scene (`motion/webgl-scene-host.md`); beside a text column at 16:9 it stays whole (radius 0.30 of the height, centre at 0.76-0.80 of the width ends at 0.97), so the crop comes from the phone layout, where it fills the top half alone.
 - **A named light.** Pick one and write where it falls; light nobody named comes out soft and even, the catalogue look.
 
 | Light | For | Gives |

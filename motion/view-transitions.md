@@ -80,7 +80,7 @@ Rules and traps:
 - Directional slides: `<Link transitionTypes={["nav-forward"]}>` and `enter={{ "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" }}` on both pages. Types are not automatic; you decide which links are forward.
 - Same route, new param (tabs): `<ViewTransition key={slug} name="collection" share="auto" enter="auto" default="none">`.
 - Suspense: `<Suspense fallback={<ViewTransition exit="slide-down" default="none"><Skeleton/></ViewTransition>}><ViewTransition enter="slide-up" default="none"><Content/></ViewTransition></Suspense>`. Exit 150 ms, enter fade 210 ms delayed by the exit, move 400 ms (Next.js guide values).
-- Anchor the header: `view-transition-name: site-header`, group `animation: none`, old snapshot `display: none`, so only the content moves.
+- Anchor the header: `view-transition-name: site-header`, group `animation: none`, old snapshot `display: none`, so only the content moves. Give its group `z-index: 1` too: groups stack in DOM order, so a named photo or cover later in the page paints over the frozen header while it morphs (seen on a portfolio, 2026-12-06).
 - Do not name elements people click rapidly; hit-testing skips named participants during the transition.
 
 Text morph between two line breaks (a one-line list title to a two-line heading): the default cross-fade shows both snapshots half-transparent, so the words appear doubled. Draw only the new snapshot and let the group carry it: `::view-transition-old(.title) { animation: none; opacity: 0; } ::view-transition-new(.title) { animation: none; }`. Give both ends `width: fit-content`, or the new text starts scaled to a column width. Then delay the page around it until the title has nearly landed (`::view-transition-new(.after-title) { animation: rise-in 240ms ease-out 200ms both; }` for a 340ms title), so the flying title never crosses visible text. Found on an internship site (2026-11-29, frames at 0.1x): the title was flying over the new page's tags and description.
@@ -107,7 +107,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
 ```
 
 ```css
-::view-transition-group(site-header) { animation: none; }
+::view-transition-group(site-header) { animation: none; z-index: 1; }
 /* Header and footer are identical on both sides: show the new root at once, no ghost. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 /* Sequential, never both at once: the enter waits for the exit. */
@@ -118,6 +118,31 @@ export function PageTransition({ children }: { children: ReactNode }) {
 ```
 
 Failed first: exit 120ms with the enter starting at 60ms. Both pages showed half-transparent on top of each other, which reads as a glitch even at full speed. Not for: a filter or search change on the same route (the template does not remount, which is right). There, key a boundary on the filter (`<ViewTransition key={filterKey} enter="list-enter" exit="list-exit">`) and change the filter inside `startTransition`; leave typing in a search box out of it, a cross-fade per keystroke is noise.
+
+### Print morph plus frame stepping (gallery detail pages)
+
+What: a tile opens into its detail page by morphing (`nav-forward`), Escape or "Planche" morphs it back (`nav-back`), and arrows step to the next or previous frame by sliding the whole page the way the arrow points (`frame-next`, `frame-prev`, via `router.push(href, { scroll: false, transitionTypes })`). Built on a portfolio (2026-12-03), checked at 0.1x on a production build.
+
+- One map gates every shared print, on both ends: `share={{ "nav-forward": "print", "nav-back": "print", default: "none" }}`. A resolved `"none"` leaves the boundary unnamed, so while stepping the photo travels inside the page snapshot instead of popping on its own.
+- The page boundary (template) maps the frame types to slide classes: `enter={{ "frame-next": "frame-from-right", "frame-prev": "frame-from-left", ... }}`, `exit={{ "frame-next": "frame-to-left", "frame-prev": "frame-to-right", ... }}`.
+- Sequential, never overlapping: old out in 150 ms, new in 360 ms delayed by 150 ms. Failed first: 220 ms out and 380 ms in starting together doubled the captions for about 100 ms.
+- `/photos` to `/photos/3` stays under one top segment: give `app/photos/template.tsx` the same boundary, or the root template never remounts.
+- Header and popover menu links that also use `nav-forward` are harmless: no tile with that name is mounted there, so the page simply rises.
+
+### Iris and shutter over a darkroom (whole-screen changes, React)
+
+What: going to the photographs, a six-blade aperture (hexagon, turning 120deg as it opens) opens the new page from the link that was pressed; between other pages the new page opens from a slit across the middle (focal-plane shutter). The old page darkens, then shrinks to 0.9 and goes, over a dark layer. Built 2026-12-03 on a portfolio, frames checked at 0.1x.
+
+- Types on links (`transitionTypes={["iris"]}`), and the page boundary maps them to real classes: `enter={{ iris: "iris", shutter: "shutter", ... }}`, same for `exit`. Failed first: mapping them to `"none"` to animate the root instead. When every boundary resolves to `"none"` React never calls `startViewTransition`: nothing animates.
+- React hides `::view-transition-group(root)` itself (an animation holding `opacity: 0`) and zero-sizes `::view-transition`, so a background on either never shows. The dark comes from an empty fixed layer under the pages: `.darkroom { position: fixed; inset: 0; z-index: -2; view-transition-name: darkroom; }` first in `<body>`, `::view-transition-group(darkroom)` with `animation: none` always and `background: var(--dark)` under `:root:active-view-transition-type(iris)`.
+- Page snapshots are as tall as the page and transparent where the paper comes from `html`. Give the page wrapper its own paper only during these types (`:root:active-view-transition-type(iris) .page { background: var(--paper); }`): opaque all the time, it covers a cover morphing above it on `nav-forward`.
+- Coordinates live in the snapshot's box, not the viewport's. At click time a capture listener stores `--vt-x`, `--vt-ny = clickY - main.offsetTop` (the new page starts at the top, under the header), `--vt-oc = innerHeight / 2 - main.getBoundingClientRect().top` (old page `transform-origin`) and `--vt-nc = innerHeight / 2 - main.offsetTop` (slit centre). Keyboard clicks (`detail === 0`) use the link's centre.
+- The aperture is one registered number: `@property --iris { syntax: "<number>"; inherits: false; initial-value: 1; }` animated 0 to 1, with `--r: calc(var(--iris) * 135vmax)` and `--a: calc((1 - var(--iris)) * 120deg)` feeding six `polygon()` points `calc(var(--x) + cos(var(--a) + 60deg * k) * var(--r))`. 135vmax covers a 16:9 screen from any corner. 780 ms ease-in-out.
+- The slit stops at the screen edges, not the page's: `to { clip-path: inset(max(0px, calc(var(--c) - 50vh)) 0 max(0px, calc(100% - var(--c) - 50vh)) 0); }`. 640 ms, 80 ms after the old page starts sinking.
+- Old page: `50% { opacity: 1; filter: brightness(0.3); } to { opacity: 0; transform: scale(0.9); filter: brightness(0.15); }`. Failed first: fading and darkening together read as grey, not as a darkroom.
+- Chromium 130 ignores the list form `:active-view-transition-type(iris, shutter)`: one type per selector.
+- CSS modules hash `view-transition-name` (`site-header` became `ldgnoG_site-header`, so the header cross-faded instead of holding still): set the name inline (`style={{ viewTransitionName: "site-header" }}`) or in a global stylesheet.
+- Header links pick the type from `usePathname()`: `nav-back` from a case page (the cover morphs home), `iris` to the photos, `shutter` elsewhere, nothing for a link to the page already shown.
 
 ## Same-document without React
 

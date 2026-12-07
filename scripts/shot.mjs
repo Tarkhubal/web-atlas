@@ -9,6 +9,8 @@ import { browserCommand } from './cdp.mjs';
 const [url, prefix, ...steps] = process.argv.slice(2);
 const port = 9333 + Math.floor(Math.random() * 500);
 const [bin, args] = browserCommand(port);
+// Headless reports hover: none; a desktop screen has a mouse, so (hover: hover) and (pointer: fine) must match.
+if (process.env.DESKTOP) args.unshift('--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4');
 const proc = spawn(bin, args, { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -30,14 +32,16 @@ ws.addEventListener('message', (e) => {
 });
 const send = (method, params = {}) => new Promise((r) => { const id = ++seq; pending.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 
-// Desktop is a 16:9 screen by default; DESKTOP=1440 checks the smaller laptop size.
-const desktop = process.env.DESKTOP === '1' ? { width: 1920, height: 1080 }
-    : process.env.DESKTOP === '1440' ? { width: 1440, height: 900 } : null;
+// Desktop is always 16:9: DESKTOP=1 is 1920x1080, DESKTOP=2560 the 1440p screen (the frame must fill it),
+// DESKTOP=1440 the smaller laptop (1440x900). Desktop keeps a mouse pointer, so hover media queries match.
+const desktop = { '1': { width: 1920, height: 1080 }, '2560': { width: 2560, height: 1440 }, '1440': { width: 1440, height: 900 } }[process.env.DESKTOP ?? ''] ?? null;
 await send('Emulation.setDeviceMetricsOverride', desktop
     ? { ...desktop, deviceScaleFactor: 1, mobile: false }
     : { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-await send('Emulation.setTouchEmulationEnabled', { enabled: true });
-await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36' });
+if (!desktop) {
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36' });
+}
 await send('Page.enable');
 await send('Page.navigate', { url });
 await sleep(Number(process.env.WAIT ?? 6000));

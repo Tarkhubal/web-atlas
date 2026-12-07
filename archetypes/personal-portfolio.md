@@ -49,11 +49,13 @@ Sites dissected 2026-11: brittanychiang.com, rauno.me, lynnandtonic.com (nav onl
 4. Anchored one-pager with experience as the spine: Brittany Chiang. https://brittanychiang.com. Use when the visitor is a recruiter; it is the fastest path to "has this person done the job before".
 5. Author site with reader participation: Guestbook, comments, a music widget, snapshots. https://rozaliabomawrites.com. Use for a debut author building an audience; keep the music off by default.
 6. Time-travel footer or other small signature object (Brittany Chiang's "click to time travel"): the one rich moment, placed at the end where it costs nothing.
+7. Two live flagships plus a side discipline (built 2026-12-03 for a developer who also photographs): a statement with one live number from a project's API, two big numbered rows whose screenshot morphs into the case page cover, a dark band for the photographs, a contact sheet route with arrow-key frames. Few projects are fine when they are running services: the live data proves them. Projects-first, never a service list. Sci-fi take (2026-12-06, "Orbital"): one persistent 3D scene, each project a station the camera docks at beside its rows (`motion/camera-flight.md`).
 
 ## Content needed before design
 
 - Real photo of the person, taken in light that suits the work; a 40-word and a 120-word bio; a role line.
 - 3 to 6 projects each with: what it was, your part, date, link, one image, and one number or outcome if it exists.
+- Screenshots of the owner's own sites: each frame shot at 1920x1080 in a composed state (the section heading near a third of the height, the whole card or panel inside the frame), never mid-scroll, and no two frames showing the same section. A case gallery frame that is 70% empty background reads as blank at 2560.
 - Resume as PDF, email, 3 to 5 social links that are actually maintained.
 - For writers: 3 pieces with publication and date, cover image of the book, 2 real reviews with names.
 - For photographers: 8 to 20 final selects per series, with captions (place, date, camera optional), at 2400 px long edge minimum; model/location releases where required.

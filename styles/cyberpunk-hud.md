@@ -17,7 +17,7 @@ Sub-genres (pick one with its own ground and accent; contrast of the accent on i
 | Tron | `#05070a` | cyan `#00f0ff` (13.7) | pure geometry, lines carry the glow, no text effects |
 | Watch Dogs terminal | `#0a0e14` | green `#05ffa1` (14.6) | data-dense, UI-realistic, little ornament |
 
-Cyan plus magenta on navy is the cliche that reads as AI-made: choose a row and keep its accent.
+Cyan plus magenta on navy is the cliche that reads as AI-made, and so are amber on navy and blue on navy (owner, 2026-12-07: "le bleu/ambré sont des couleurs d'ai slop"). The table above is a contrast reference, not a palette to ship: take the palette from a curated source (Color Hunt, `curl -X POST https://colorhunt.co/php/feed.php -d "step=0&sort=popular&tags=dark&timeframe=4000"` returns hex codes in groups of four), pick one off the obvious hues (olive and bone, moss and sand, rust and slate), credit it in a comment, then measure contrast.
 
 ## Character words
 

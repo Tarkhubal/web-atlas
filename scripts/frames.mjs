@@ -9,7 +9,10 @@
 //                      inside @media (hover: hover) never apply here: check those by forcing the style
 //                      (CSS.forcePseudoState plus an injected copy of the rule without the media query)
 //   --eval <js>        any trigger written in JS instead (runs in the page)
-//   --rate 0.1         animation clock: 0.1 is ten times slower
+//   --init <js>        JS run before any page script on every visit: fixtures, e.g. wrap window.fetch to answer
+//                      an API the dev mock lacks (an --eval patch comes too late once the app read a 404)
+//   --rate 0.1         animation clock: 0.1 is ten times slower. Slows CSS and WAAPI only: a requestAnimationFrame
+//                      canvas (three.js, 2D) keeps real time, so film it with --rate 1 --every 40 --count 25
 //   --count 6          number of frames
 //   --every 450        real ms between frames (at rate 0.1, 450 ms is 45 ms of animation)
 //   --first <ms>       real ms before the first frame (default: --every)
@@ -35,7 +38,7 @@ if (!url || !prefix) {
     process.exit(2);
 }
 const FLAGS = new Set(["sheet", "errors"]);
-const opt = { click: "", hover: "", eval: "", rate: "0.1", count: "6", every: "450", first: "", wait: "3000", warm: "", cookies: "", clip: "", scale: "1", format: "png", sheet: false, errors: false };
+const opt = { click: "", hover: "", eval: "", init: "", rate: "0.1", count: "6", every: "450", first: "", wait: "3000", warm: "", cookies: "", clip: "", scale: "1", format: "png", sheet: false, errors: false };
 for (let i = 0; i < rest.length; i++) {
     const key = rest[i].replace(/^--/, "");
     if (!(key in opt)) throw new Error(`unknown option --${key}`);
@@ -63,6 +66,7 @@ try {
             source: `window.__frameErrors=[];addEventListener("error",e=>__frameErrors.push(String(e.error?.stack||e.message)));addEventListener("unhandledrejection",e=>__frameErrors.push("unhandled: "+String(e.reason)));const ce=console.error;console.error=(...a)=>{__frameErrors.push(a.map(String).join(" ").slice(0,500));ce(...a)};`,
         });
     }
+    if (opt.init) await send("Page.addScriptToEvaluateOnNewDocument", { source: opt.init });
     const visit = async (href) => {
         await send("Page.navigate", { url: href });
         await sleep(Number(opt.wait));

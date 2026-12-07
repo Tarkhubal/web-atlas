@@ -225,6 +225,7 @@ Shader version, `GodRays` from Paper. Sun in air from above the frame: `offsetX=
 ## Also
 
 - Halftone dots on a backdrop shape only, never the subject ("a dull grey-and-navy silhouette"). Dither as a ground under small type, cells of 12 px or more (4 px reads as flat colour on a phone), rising from the opposite end to any halftone.
+- Type-led hero with no photographed subject, as a light table (portfolio, 2026-12-03): ruled columns drawn down once (`clip-path: inset(0 0 100% 0)` to `inset(0)`, 1.4 s; 4 columns on a phone, 12 were a barcode), two radial safelights drifting 26 s and 34 s behind the type at 0.2 to 0.32 alpha, a 34rem lamp following the pointer by `translate` with a 700 ms transition (fine pointers only), still grain at alpha 0.13 or less (0.28 read as dirt). Masks fade the drifting layers before the hero's bottom edge, or the clip cuts them into a hard band. Loops run past 5 s: a "Figer le fond" button (`aria-pressed`, constant label) sets `html[data-still]` and `animation-play-state: paused`. The empty half of the frame took three crooked prints in paper borders, dealt in 140 ms apart; hovering an index row lifts its print with `.inner:has(.indexLink[data-print="x"]:hover) .print[data-print="x"]`.
 - Water caustics over open water read as a swimming pool. Clouds: thin, high, cool, never brighter than the sky behind a white subject, masked off the logo and nav, no wind under a pointer parallax (it smears them).
 
 ## Check each step

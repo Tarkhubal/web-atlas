@@ -42,6 +42,9 @@ Sources the atlas files were built from, grouped by area. A line here means a co
 - https://www.awwwards.com/websites/ and its category pages (hotel-restaurant, events, magazine-newspaper-blog, institutions) - site lists only
 - Studios: https://locomotive.ca, https://www.pentagram.com, https://www.wearecollins.com, https://obys.agency, https://basement.studio, https://lusion.co, https://www.buildinamsterdam.com, https://www.instrument.com
 - Personal: https://brittanychiang.com, https://rauno.me, https://lynnandtonic.com, https://carterogunsola.com, https://rozaliabomawrites.com
+- Showpiece portfolios with intros and scrubbed scroll, filmed 2026-12-03: https://revaprasetya.com, https://www.leandropuca.it, https://diegogomes.nl
+- Developer and designer portfolios, shot and filmed frame by frame 2026-12-03: https://serhiirohachov.com, https://elsalaz.xyz, https://andrewreff.com, https://www.thelonelypixel.co.uk, https://miscstudio.nl, https://quynh.moe, https://www.justkamalthings.com, https://www.nathantrost.com
+- Photographers: https://dianedesclaux.com, https://www.juliecate.com, https://patriciafaure.com
 - SaaS: https://linear.app (pricing, changelog), https://plausible.io, https://posthog.com
 - Editorial: https://aeon.co, https://www.kinfolk.com, https://pudding.cool, https://press.stripe.com
 - Local business: https://noma.dk, https://casamomo.at, https://delice.ca
