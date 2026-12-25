@@ -1,6 +1,6 @@
 # Motion performance: frame budget, properties, threads
 
-Why a motion drops frames and how to fix it. Whether to animate, curves and durations: `craft/polish.md`. Measuring on a page: `scripts/frames.mjs` (slowed frame capture) plus the DevTools Performance panel.
+Why a motion drops frames and how to fix it. Whether to animate, curves and durations: `craft/polish.md`. Measuring on a page: `scripts/perf.mjs` on a production build (load, frame times per section and on scroll, GPU ms per canvas), `scripts/frames.mjs` (slowed frame capture), then the DevTools Performance panel.
 
 Performance is not a polish pass applied after the motion is good: 30 fps with the right easing still reads as broken. The developer's laptop is the least representative device the page will meet; the bar is a mid-range phone.
 
@@ -118,3 +118,14 @@ Confirm with a recording, not by feel: the Performance panel for dropped frames 
 Report each finding as `element, file:line, cause (which of the seven), before, after, verified from code or needs device`, layout before paint, busy-main-thread before idle.
 
 Adapted from animation-performance by Emil Kowalski (MIT).
+
+## WebGL that does not freeze the page
+
+Measured on the exaload home page, 2026-12-25: a raymarched block took 84 ms per frame on an integrated Intel chip and 3 ms on the RTX 4070 beside it. Always run `GPU=intel` (or another weak chip) before calling a scene smooth.
+
+- **Any question to the driver after a compile waits for its answer**, `getExtension` included. Ask for `KHR_parallel_shader_compile` first, link, then poll `COMPLETION_STATUS_KHR`. In three: `await renderer.compileAsync(scene, camera)` and `renderer.debug.checkShaderErrors = false` in production.
+- **The first draw can compile again** (Vulkan). Draw once, `fenceSync`, poll the fence, and only then show the canvas.
+- **Never time with `readPixels`**: it held the page for 2 s behind a busy queue. Use `EXT_disjoint_timer_query_webgl2`, read a few frames later, and move the resolution to hold a budget (10 ms at 30 fps). Without the extension, start at 0.6 of the resolution and drop it on late frames.
+- **Start late**: after first paint for a hero, on approach (`rootMargin: 150%`) for the rest.
+- **`failIfMajorPerformanceCaveat: true`**, with a still picture behind: software rendering takes seconds per frame.
+- **Raymarching**: skip rays that miss a bounding box, read 3D noise from a 256px texture (one fetch, green the layer, red the layer above), add noise to the distance only near the surface.

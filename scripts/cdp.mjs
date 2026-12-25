@@ -11,7 +11,13 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Command and arguments for a headless browser listening on the given DevTools port. */
 export function browserCommand(port) {
-    const common = ["--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--remote-debugging-port=${port}`];
+    // GPU=1 draws with the graphics card: needed to see or time WebGL. GPU=intel takes the integrated chip of a
+    // two-card laptop (Linux, Mesa), the closest thing here to an ordinary machine. Headless holds 30 fps; PACE=free lets frames run as fast as
+    // they can, which shows the headroom but floods the card and makes each canvas look dearer.
+    const card = process.env.GPU;
+    const angle = card === "intel" ? ["--use-angle=vulkan", "--enable-features=Vulkan"] : ["--use-angle=gl"];
+    const gpu = card ? [...angle, "--enable-gpu", "--ignore-gpu-blocklist", ...(process.env.PACE === "free" ? ["--disable-gpu-vsync", "--disable-frame-rate-limit"] : [])] : ["--disable-gpu"];
+    const common = ["--no-sandbox", ...gpu, "--hide-scrollbars", `--remote-debugging-port=${port}`];
     const system = process.env.CHROME_BIN || ["/usr/bin/chromium", "/usr/bin/google-chrome-stable"].find((p) => existsSync(p));
     if (system) {
         // A throwaway profile: never the user's own browser profile.
@@ -25,10 +31,12 @@ export function browserCommand(port) {
     return [join(binDir, readdirSync(binDir).find((d) => d.startsWith("chrome")), "headless_shell"), [...common, "about:blank"]];
 }
 
-export async function openPage(url) {
+export async function openPage(url, { wait = 2500 } = {}) {
     const port = 9400 + Math.floor(Math.random() * 500);
     const [bin, args] = browserCommand(port);
-    const proc = spawn(bin, args, { stdio: "ignore" });
+    const intel = "/usr/share/vulkan/icd.d/intel_icd.json";
+    const env = process.env.GPU === "intel" ? { ...process.env, VK_DRIVER_FILES: intel, VK_ICD_FILENAMES: intel } : process.env;
+    const proc = spawn(bin, args, { stdio: "ignore", env });
     let target;
     for (let i = 0; i < 50 && !target; i++) {
         await sleep(100);
@@ -57,13 +65,14 @@ export async function openPage(url) {
     };
     // Desktop is a 16:9 screen by default; DESKTOP=1440 checks the smaller laptop size.
     const desktop = process.env.DESKTOP === "1" ? { width: 1920, height: 1080 }
+        : process.env.DESKTOP === "2560" ? { width: 2560, height: 1440 }
         : process.env.DESKTOP === "1440" ? { width: 1440, height: 900 } : null;
     await send("Emulation.setDeviceMetricsOverride", desktop
         ? { ...desktop, deviceScaleFactor: 1, mobile: false }
         : { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await send("Page.enable");
     await send("Page.navigate", { url });
-    await sleep(2500);
+    await sleep(wait);
     const close = () => { ws.close(); proc.kill(); };
     return { send, evaluate, close };
 }
