@@ -104,6 +104,7 @@ Sources the atlas files were built from, grouped by area. A line here means a co
 - Editorial: https://worksinprogress.co, https://press.stripe.com, https://aeon.co, https://restofworld.org
 - Swiss: https://www.experimentaljetset.nl, https://www.grillitype.com, https://www.swisstypefaces.com, https://www.pentagram.com, https://en.wikipedia.org/wiki/International_Typographic_Style
 - Brutalist: https://neobrutalism.dev, https://www.brutalistwebsites.com, https://www.partakefoods.com, https://www.nngroup.com/articles/neobrutalism/
+- Sci-fi flat slabs (flat-slab-scifi): https://artificialanalysis.ai, https://www.cyberpunk.net, https://www.marathonthegame.com, https://www.anduril.com
 - Sci-fi calm: https://www.spacex.com, https://www.starlink.com, https://eyes.nasa.gov, https://www.hudsandguis.com
 - Pastel: https://vibebevvy.com, https://wisprflow.ai, https://www.houseofhoney.com, https://sagomini.com, https://www.headspace.com, https://www.awwwards.com/Mixallo/collections/pastel-colors/
 - Luxury: https://www.therow.com, https://www.bottegaveneta.com, https://www.aman.com, https://www.patek.com, https://www.rolex.com

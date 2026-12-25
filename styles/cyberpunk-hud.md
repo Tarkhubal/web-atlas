@@ -4,7 +4,7 @@
 
 Screens that exist inside a fiction: Blade Runner 2049 consoles, Cyberpunk 2077 signage, Alien's Nostromo CRTs, Ghost in the Shell overlays, Tron grids, Watch Dogs hacker panes. The page is a machine displaying data, not a marketing page with neon paint. Every effect needs a fictional cause: scanlines exist because it is a CRT, text scrambles because it is decrypting, a corner is cut because the panel is stamped metal. An effect with no cause is deleted.
 
-Keep it apart from its neighbours: `sci-fi-clean.md` is a real agency showing real data (no glow, no glitch, no loops); `terminal-mono.md` is a sober developer tool. This file is the fiction pole: dense, dark, cut-cornered, a little hostile.
+For a real product asked to look futuristic, use `flat-slab-scifi.md` instead: the awarded game and AI sites opened in 2026-12 carry the look with flat colour and cut edges, no neon. Keep it apart from its other neighbours: `sci-fi-clean.md` is a real agency showing real data (no glow, no glitch, no loops); `terminal-mono.md` is a sober developer tool. This file is the fiction pole: dense, dark, cut-cornered, a little hostile.
 
 Sub-genres (pick one with its own ground and accent; contrast of the accent on its ground, computed):
 

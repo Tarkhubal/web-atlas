@@ -32,7 +32,7 @@ Target stack: Next.js App Router (16.x), React 19, strict TypeScript, plain CSS 
 5. **Direction.** Write the five-line direction from `craft/unslop.md` (product, character, world, moment, signature) and its concept sentence. The world comes from the product and the research, then:
     - pick one file in `styles/` whose world is closest, or a spark in `styles/world-sparks.md` when the product has its own trade or object;
     - optionally borrow one element from a second style (a type choice, a detail), never its whole palette;
-    - neon, glitch and HUD looks use `styles/cyberpunk-hud.md`; calm sci-fi stays in `styles/sci-fi-clean.md`; a sober terminal look uses `styles/terminal-mono.md`.
+    - a futuristic or cyberpunk product site starts from `styles/flat-slab-scifi.md`; fiction with neon, glitch and HUD uses `styles/cyberpunk-hud.md`; calm sci-fi stays in `styles/sci-fi-clean.md`; a sober terminal look uses `styles/terminal-mono.md`.
 6. **Forms.** For each key page, choose from `layouts/`: one hero form (`heroes.md`), one navigation model (`navigation.md`), a form per section (`section-grammar.md`, `forms-catalog.md`), the grid (`grid-systems-in-css.md`), at most one scroll structure (`scroll-structures.md`) and the ending (`footers-and-endings.md`). Write each choice with its reason in one line. "It looks nice" is not a reason; "the product is a list of 40 projects, so the list is the hero" is.
 7. **Foundations.** Set tokens from `foundations/`: type scale and fonts (`typography.md`, but the display/body ratio comes from the research: awarded sites often run 8x to 16x), palette from the world (`color-systems.md`), space and grid (`grid-and-space.md`), and wire them as in `tokens-in-nextjs.md`. Use the style file's starter token block as the first draft; `craft/unslop-tokens.md` has radius, shadow and depth starting values.
 8. **Motion.** One signature motion that explains something, chosen from `motion/`, plus functional transitions. Choose the tool with `motion/library-choice.md` (CSS first). Durations and curves come from `craft/polish.md`; choreography and stagger from `motion/library-choice.md`; staging, physics and the laws of UX from `motion/principles.md`; drag, swipe and sheets from `motion/gestures.md`. A photographed-subject hero may take the effect ladder of `motion/hero-effects.md` or `motion/liquid-glass.md` as its signature (opt-in, against the unslop default).
@@ -104,7 +104,7 @@ Archetypes (`archetypes/`): structure, page list, section grammar, variants with
 - `mail-client.md` webmail and inbox tools: three full-height panes, selection, undo, trust surfaces
 
 Styles (`styles/`): world, type, OKLCH palette with contrast, layout, components, motion, references, slop traps, token block.
-- `editorial-serif.md`, `swiss-international.md`, `neo-brutalist.md`, `sci-fi-clean.md`, `cyberpunk-hud.md`, `pastel-soft.md`, `luxury-quiet.md`, `artistic-experimental.md`
+- `editorial-serif.md`, `swiss-international.md`, `neo-brutalist.md`, `sci-fi-clean.md`, `flat-slab-scifi.md`, `cyberpunk-hud.md`, `pastel-soft.md`, `luxury-quiet.md`, `artistic-experimental.md`
 - `retro-os.md`, `terminal-mono.md`, `technical-blueprint.md`, `print-craft.md` (also plates, ink, grain and registration on screen), `playful-toy.md`, `dark-cinematic.md`, `institutional-trust.md`, `kinetic-type.md`
 - `world-sparks.md` 30 compact directions from trades and objects (dispatch desk, herbarium, tide table, seed catalogue, space age plate, red sun poster, sports micrographics...)
 
