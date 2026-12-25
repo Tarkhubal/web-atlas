@@ -101,6 +101,9 @@ Board of plates of uneven size with a small live scene each; a working demo on t
 
 ## Slop traps
 
+- Special corners on the first and last plate of a row that can wrap: the last one lands alone on line two with the wrong cut. Give every plate the same shape, and cap the row width so it breaks evenly (3 + 2, never 4 + 1).
+- 16:9 only shots: add 1280x1024, 1560x1012 and 3440x1440, that is where rows wrap and lists cross a slanted cut.
+- A prop from another world (a taped paper note) in a flat page: it reads as unfinished, not as a wink.
 - Glow, glitch, scanlines, corner brackets, fake coordinates: they bring back the generic look.
 - A seam on every small card.
 - The same seam side twice in a row: it reads as a repeated background image.

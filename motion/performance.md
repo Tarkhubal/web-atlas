@@ -123,6 +123,7 @@ Adapted from animation-performance by Emil Kowalski (MIT).
 
 Measured on the exaload home page, 2026-12-25: a raymarched block took 84 ms per frame on an integrated Intel chip and 3 ms on the RTX 4070 beside it. Always run `GPU=intel` (or another weak chip) before calling a scene smooth.
 
+- **Do not load a 3D library for one draw call.** A field of points or a fullscreen shader needs about 80 lines of plain WebGL; three costs about 130 KB compressed. To prove the port, seed `Math.random` before the points are made, freeze the scene, and compare both screenshots pixel by pixel. Handle `webglcontextlost` (`preventDefault`) and `webglcontextrestored` yourself: three did it for you.
 - **Any question to the driver after a compile waits for its answer**, `getExtension` included. Ask for `KHR_parallel_shader_compile` first, link, then poll `COMPLETION_STATUS_KHR`. In three: `await renderer.compileAsync(scene, camera)` and `renderer.debug.checkShaderErrors = false` in production.
 - **The first draw can compile again** (Vulkan). Draw once, `fenceSync`, poll the fence, and only then show the canvas.
 - **Never time with `readPixels`**: it held the page for 2 s behind a busy queue. Use `EXT_disjoint_timer_query_webgl2`, read a few frames later, and move the resolution to hold a budget (10 ms at 30 fps). Without the extension, start at 0.6 of the resolution and drop it on late frames.
