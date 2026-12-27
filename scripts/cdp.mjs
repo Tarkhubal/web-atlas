@@ -3,7 +3,7 @@
 // Browser: $CHROME_BIN, else the system Chromium, else Playwright's headless shell. The shell
 // (Chromium 131) never hydrates a Next 16 dev build, so a current system Chromium is preferred.
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -31,12 +31,27 @@ export function browserCommand(port) {
     return [join(binDir, readdirSync(binDir).find((d) => d.startsWith("chrome")), "headless_shell"), [...common, "about:blank"]];
 }
 
+/** Starts the browser of browserCommand(). However this script ends (kill -9 aside), the browser stops and its throwaway profile is deleted. */
+export function launch(bin, args, options = {}) {
+    const profile = args.find((arg) => arg.startsWith("--user-data-dir="))?.slice("--user-data-dir=".length);
+    const proc = spawn(bin, args, { stdio: "ignore", detached: true, ...options });
+    process.on("exit", () => {
+        // The whole group (detached gives it its own): a helper process left alive would write the profile again.
+        try { process.kill(-proc.pid, "SIGKILL"); } catch { /* already stopped, or never started */ }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+        if (profile) rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+    });
+    // A signal skips "exit" unless something handles it.
+    for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) process.once(signal, () => process.exit(code));
+    return proc;
+}
+
 export async function openPage(url, { wait = 2500 } = {}) {
     const port = 33000 + ((process.pid + Math.floor(performance.now())) % 9000);
     const [bin, args] = browserCommand(port);
     const intel = "/usr/share/vulkan/icd.d/intel_icd.json";
     const env = process.env.GPU === "intel" ? { ...process.env, VK_DRIVER_FILES: intel, VK_ICD_FILENAMES: intel } : process.env;
-    const proc = spawn(bin, args, { stdio: "ignore", env });
+    const proc = launch(bin, args, { env });
     let target;
     for (let i = 0; i < 50 && !target; i++) {
         await sleep(100);

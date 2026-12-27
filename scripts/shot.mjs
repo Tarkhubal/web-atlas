@@ -2,16 +2,15 @@
 // ($CHROME_BIN, else the system Chromium, else Playwright's headless shell: see cdp.mjs).
 // usage: node shot.mjs <url> <out-prefix> [js-step ...]
 // Each js step runs in the page, then a shot <out-prefix>-<n>.png is taken (n = 0 before any step).
-import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-import { browserCommand } from './cdp.mjs';
+import { browserCommand, launch } from './cdp.mjs';
 
 const [url, prefix, ...steps] = process.argv.slice(2);
 const port = 20000 + (process.pid % 12000);
 const [bin, args] = browserCommand(port);
 // Headless reports hover: none; a desktop screen has a mouse, so (hover: hover) and (pointer: fine) must match.
 if (process.env.DESKTOP) args.unshift('--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4');
-const proc = spawn(bin, args, { stdio: 'ignore' });
+const proc = launch(bin, args);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let target;
