@@ -32,7 +32,7 @@ export function browserCommand(port) {
 }
 
 export async function openPage(url, { wait = 2500 } = {}) {
-    const port = 9400 + Math.floor(Math.random() * 500);
+    const port = 33000 + ((process.pid + Math.floor(performance.now())) % 9000);
     const [bin, args] = browserCommand(port);
     const intel = "/usr/share/vulkan/icd.d/intel_icd.json";
     const env = process.env.GPU === "intel" ? { ...process.env, VK_DRIVER_FILES: intel, VK_ICD_FILENAMES: intel } : process.env;

@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs';
 import { browserCommand } from './cdp.mjs';
 
 const [url, prefix, ...steps] = process.argv.slice(2);
-const port = 9333 + Math.floor(Math.random() * 500);
+const port = 20000 + (process.pid % 12000);
 const [bin, args] = browserCommand(port);
 // Headless reports hover: none; a desktop screen has a mouse, so (hover: hover) and (pointer: fine) must match.
 if (process.env.DESKTOP) args.unshift('--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4');
